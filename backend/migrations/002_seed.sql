@@ -75,7 +75,7 @@ INSERT INTO book (isbn, title, language, publisher, publish_year, description) V
   ('978-0-00-654839-0', 'The God of Small Things', 'English', 'IndiaInk',               1997, 'Booker Prize-winning novel set in Kerala exploring forbidden love and caste.'),
   ('978-81-7223-060-3', 'Malgudi Days',             'English', 'Indian Thought Pub.',   1943, 'Classic short stories set in the fictional South Indian town of Malgudi.'),
   ('978-0-670-91958-8', 'The Shadow Lines',         'English', 'Ravi Dayal Publisher',  1988, 'A novel exploring memory, identity, and the arbitrary nature of borders.'),
-  ('978-0-224-02823-7', "Midnight's Children",      'English', 'Jonathan Cape',         1981, 'Booker Prize-winner connecting a child born at India independence to the nation itself.'),
+  ('978-0-224-02823-7', 'Midnight''s Children',     'English', 'Jonathan Cape',         1981, 'Booker Prize-winner connecting a child born at India independence to the nation itself.'),
   ('978-0-14-302988-5', 'The Room on the Roof',     'English', 'Penguin Books India',   1956, 'Coming-of-age story of an Anglo-Indian orphan in Dehradun.')
 ON CONFLICT (isbn) DO NOTHING;
 
