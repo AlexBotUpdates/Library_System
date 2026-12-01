@@ -1,0 +1,41 @@
+{
+    "mcpServers": {
+        "local-filesystem": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-filesystem",
+                "./"
+            ]
+        },
+        "workspace-terminal": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "executeautomation/terminal-server"
+            ]
+        },
+        "anti-ai-slop": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "antislop-mcp"
+            ]
+        },
+        "postgres-db-server": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-postgres",
+                "postgresql://Library_Aryan:library%40aryan@192.168.80.51:5432/LibraryBooks"
+            ]
+        },
+        "stitch-design-server": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@google/stitch-mcp-server"
+            ]
+        }
+    }
+}

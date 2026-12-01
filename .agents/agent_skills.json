@@ -1,0 +1,13 @@
+{
+    "version": "2.0",
+    "allowed_skills": [
+        "code_executor",
+        "filesystem_manager",
+        "web_browser"
+    ],
+    "sandbox_options": {
+        "network_egress": "restricted",
+        "root_directory": "./",
+        "timeout_seconds": 60
+    }
+}

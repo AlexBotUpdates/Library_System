@@ -1,0 +1,1 @@
+ALTER TABLE category ADD COLUMN IF NOT EXISTS description TEXT;

@@ -1,0 +1,57 @@
+{
+  "name": "libsys-backend",
+  "version": "1.0.0",
+  "description": "Library Management System — Node.js/Express REST API",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "migrate": "psql $DATABASE_URL -f migrations/001_schema.sql",
+    "seed": "psql $DATABASE_URL -f migrations/002_seed.sql",
+    "seed:accounts": "node seed_dev_accounts.js",
+    "migrate:win": "psql -h %DB_HOST% -p %DB_PORT% -U %DB_USER% -d %DB_NAME% -f migrations/001_schema.sql",
+    "seed:win": "psql -h %DB_HOST% -p %DB_PORT% -U %DB_USER% -d %DB_NAME% -f migrations/002_seed.sql",
+    "test": "jest --roots ../tests --runInBand --forceExit",
+    "test:integration": "jest --roots ../tests --runInBand --forceExit",
+    "test:phase12": "jest --roots ../tests --runInBand --forceExit",
+    "test:legacy": "jest --roots ./tests --runInBand --forceExit",
+    "test:offline": "jest --roots ./tests tests/offline_phase8_suite.test.js --runInBand --forceExit",
+    "test:coverage": "jest --roots ../tests --coverage --runInBand --forceExit"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^10.2.1",
+    "pg": "^8.12.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.4",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>",
+      "<rootDir>/../tests"
+    ],
+    "modulePaths": [
+      "<rootDir>/node_modules"
+    ],
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ]
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "allowScripts": {
+    "bcrypt@5.1.1": true
+  }
+}
