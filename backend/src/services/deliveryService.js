@@ -29,6 +29,21 @@ async function createDelivery({ issueId, branchId, notes, estimatedAt }) {
     throw err;
   }
 
+  const activeReturnRes = await db.query(
+    `SELECT id, status
+     FROM return_transaction
+     WHERE issue_id = $1 AND status NOT IN ('RETURN_COMPLETED', 'CANCELLED')`,
+    [issueId]
+  );
+
+  if (activeReturnRes.rowCount > 0) {
+    const err = new Error(
+      `Courier dispatch is blocked while a smart dropbox return is active (Status: ${activeReturnRes.rows[0].status}).`
+    );
+    err.status = 409;
+    throw err;
+  }
+
   const insertSql = `
     INSERT INTO delivery (
       issue_id, branch_id, status, notes, estimated_at

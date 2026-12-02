@@ -89,7 +89,7 @@ export default function AuthPage({ defaultMode = 'login' }: AuthPageProps) {
     if (!loginEmail.trim()) {
       errors.loginEmail = 'Email address is required.'
     } else if (!isValidEmail(loginEmail)) {
-      errors.loginEmail = 'Enter a valid email address (for example, patron@libsys.dev).'
+      errors.loginEmail = 'Enter a valid email address (for example, customer@libsys.dev).'
     }
     if (!loginPassword) {
       errors.loginPassword = 'Password is required.'
@@ -105,7 +105,7 @@ export default function AuthPage({ defaultMode = 'login' }: AuthPageProps) {
     if (!registerForm.email.trim()) {
       errors.registerEmail = 'Email address is required.'
     } else if (!isValidEmail(registerForm.email)) {
-      errors.registerEmail = 'Enter a valid email address (for example, patron@libsys.dev).'
+      errors.registerEmail = 'Enter a valid email address (for example, customer@libsys.dev).'
     }
     if (!registerForm.password) {
       errors.registerPassword = 'Password is required.'
@@ -249,7 +249,7 @@ export default function AuthPage({ defaultMode = 'login' }: AuthPageProps) {
           <CardDescription className="text-xs text-neutral-400">
             {mode === 'login'
               ? 'Enter your credentials to access your account'
-              : 'Enter your details below to create your patron account'}
+              : 'Enter your details below to create your customer account'}
           </CardDescription>
         </CardHeader>
 
@@ -278,7 +278,7 @@ export default function AuthPage({ defaultMode = 'login' }: AuthPageProps) {
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   onBlur={() => markTouched('loginEmail')}
-                  placeholder="patron@libsys.dev"
+                  placeholder="customer@libsys.dev"
                   autoComplete="email"
                   autoCorrect="off"
                   autoCapitalize="none"
@@ -383,7 +383,7 @@ export default function AuthPage({ defaultMode = 'login' }: AuthPageProps) {
                   value={registerForm.email}
                   onChange={handleRegisterChange}
                   onBlur={() => markTouched('registerEmail')}
-                  placeholder="patron@libsys.dev"
+                  placeholder="customer@libsys.dev"
                   autoComplete="email"
                   autoCorrect="off"
                   autoCapitalize="none"

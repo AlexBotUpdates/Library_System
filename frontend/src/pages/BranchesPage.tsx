@@ -112,6 +112,7 @@ export default function BranchesPage() {
           lng: pos.coords.longitude,
         }
         setUserCoords(coords)
+        setRadiusKm((prev) => prev ?? 50)
         setGeoLoading(false)
         setGeoUnavailable(false)
         setGeoStatus(`GPS active (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`)
@@ -323,7 +324,12 @@ export default function BranchesPage() {
         </search>
 
         <section className="mt-6 rounded-md border border-neutral-800 overflow-hidden mb-6" aria-label="Branch and dropbox map">
-          <BranchMap branches={branches} dropboxes={dropboxes} userCoords={userCoords} />
+          <BranchMap
+            branches={branches}
+            dropboxes={visibleDropboxes}
+            userCoords={userCoords}
+            radiusKm={radiusKm}
+          />
         </section>
 
         {loadError ? (

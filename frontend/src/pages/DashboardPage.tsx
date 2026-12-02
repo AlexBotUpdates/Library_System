@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
 import Navbar from '../components/Navbar'
 import DropboxReturnModal from '../components/DropboxReturnModal'
+import CheckoutModal from '../components/CheckoutModal'
 import SimulatedDropboxTerminal from '../components/SimulatedDropboxTerminal'
 import SimulatedCourierTracker from '../components/SimulatedCourierTracker'
 import { fetchIssues, renewIssue, Issue } from '../api/issues'
-import { fetchFines, payFine, payAllFines, Fine } from '../api/fines'
+import { fetchFines, payAllFines, Fine } from '../api/fines'
 import { fetchDeliveries, requestDelivery, Delivery } from '../api/deliveries'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -38,6 +39,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
 
   const [returnModalIssue, setReturnModalIssue] = useState<Issue | null>(null)
+  const [checkoutFine, setCheckoutFine] = useState<Fine | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionSuccess, setActionSuccess] = useState<string | null>(null)
 
@@ -78,26 +80,11 @@ export default function DashboardPage() {
     setActionError(null)
     setActionSuccess(null)
     try {
-      await requestDelivery({ issueId, notes: 'Patron requested courier delivery' })
+      await requestDelivery({ issueId, notes: 'Customer requested courier delivery' })
       setActionSuccess('Courier delivery request logged successfully.')
       loadDashboardData()
     } catch (err: any) {
       setActionError(err.response?.data?.error || 'Failed to request courier delivery.')
-    }
-  }
-
-  async function handlePayFine(fineId: number, amount: string) {
-    if (!window.confirm(`Confirm simulated payment of ₹${amount}?`)) {
-      return
-    }
-    setActionError(null)
-    setActionSuccess(null)
-    try {
-      await payFine(fineId, { amount: parseFloat(amount), method: 'SIMULATED' })
-      setActionSuccess(`Fine of ₹${amount} settled successfully.`)
-      loadDashboardData()
-    } catch (err: any) {
-      setActionError(err.response?.data?.error || 'Failed to settle fine.')
     }
   }
 
@@ -119,6 +106,11 @@ export default function DashboardPage() {
   const activeIssues = issues.filter((i) => i.status === 'ACTIVE' || i.status === 'OVERDUE')
   const overdueCount = activeIssues.filter((i) => i.is_overdue).length
   const totalFinesDue = fines.reduce((acc, f) => acc + parseFloat(f.amount || '0'), 0)
+  const activeDeliveryIssueIds = new Set(
+    deliveries
+      .filter((d) => d.status !== 'CANCELLED' && d.status !== 'DELIVERED')
+      .map((d) => d.issue_id)
+  )
 
   return (
     <div className="flex min-h-screen flex-col bg-[#09090b] text-neutral-100">
@@ -127,9 +119,9 @@ export default function DashboardPage() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-neutral-800">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-neutral-100">Patron Dashboard</h1>
+            <h1 className="text-xl font-semibold tracking-tight text-neutral-100">Customer Dashboard</h1>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Signed in as <span className="text-neutral-200">{user?.fullName || user?.email}</span> &bull; Patron ID: #{user?.customerId || 'N/A'}
+              Signed in as <span className="text-neutral-200">{user?.fullName || user?.email}</span> &bull; Customer ID: #{user?.customerId || 'N/A'}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -258,18 +250,30 @@ export default function DashboardPage() {
                           <RotateCw className="h-3 w-3" />
                           <span>Renew</span>
                         </Button>
-                        <Button
-                          variant="default"
-                          size="sm"
-                          onClick={() => setReturnModalIssue(issue)}
-                          className="h-7 text-xs"
-                        >
-                          <CornerDownRight className="h-3 w-3" />
-                          <span>Return</span>
-                        </Button>
+                        {activeDeliveryIssueIds.has(issue.id) ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled
+                            className="h-7 text-xs border-neutral-800 text-neutral-400"
+                          >
+                            In Courier
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => setReturnModalIssue(issue)}
+                            className="h-7 text-xs"
+                          >
+                            <CornerDownRight className="h-3 w-3" />
+                            <span>Return</span>
+                          </Button>
+                        )}
                         <Button
                           variant="secondary"
                           size="sm"
+                          disabled={activeDeliveryIssueIds.has(issue.id)}
                           onClick={() => handleRequestDelivery(issue.id)}
                           className="h-7 text-xs"
                         >
@@ -365,7 +369,7 @@ export default function DashboardPage() {
                       <Button
                         variant="secondary"
                         size="sm"
-                        onClick={() => handlePayFine(fine.id, fine.amount)}
+                        onClick={() => setCheckoutFine(fine)}
                         className="h-7 text-xs border border-neutral-800"
                       >
                         Pay ₹{fine.amount}
@@ -385,6 +389,16 @@ export default function DashboardPage() {
           bookTitle={returnModalIssue.book_title}
           onClose={() => setReturnModalIssue(null)}
           onSuccess={loadDashboardData}
+        />
+      )}
+
+      {checkoutFine && (
+        <CheckoutModal
+          fine={checkoutFine}
+          onClose={() => {
+            setCheckoutFine(null)
+            loadDashboardData()
+          }}
         />
       )}
     </div>

@@ -8,6 +8,7 @@ interface Props {
   branches: LibraryBranch[]
   dropboxes: Dropbox[]
   userCoords: { lat: number; lng: number } | null
+  radiusKm?: number
 }
 
 interface RouteInfo {
@@ -61,7 +62,7 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
   return 2 * R * Math.asin(Math.sqrt(a))
 }
 
-export default function BranchMap({ branches, dropboxes, userCoords }: Props) {
+export default function BranchMap({ branches, dropboxes, userCoords, radiusKm }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
   const markersLayerRef = useRef<L.LayerGroup | null>(null)
@@ -198,11 +199,17 @@ export default function BranchMap({ branches, dropboxes, userCoords }: Props) {
     const dropboxIcon = createCircleDivIcon('#f59e0b', 14)
     const userIcon = createCircleDivIcon('#ef4444', 18)
 
+    const boundsPoints: L.LatLngExpression[] = []
+    const isWithinRadius = (lat: number, lng: number) => {
+      if (!userCoords || !radiusKm) return true
+      return haversineKm(userCoords.lat, userCoords.lng, lat, lng) <= radiusKm
+    }
+
     branches.forEach((branch) => {
       if (branch.lat == null || branch.lng == null) return
       const lat = Number(branch.lat)
       const lng = Number(branch.lng)
-      if (Number.isNaN(lat) || Number.isNaN(lng)) return
+      if (Number.isNaN(lat) || Number.isNaN(lng) || !isWithinRadius(lat, lng)) return
 
       const marker = L.marker([lat, lng], { icon: branchIcon })
       const street = escapeHtml(branch.address?.street || '')
@@ -215,13 +222,14 @@ export default function BranchMap({ branches, dropboxes, userCoords }: Props) {
         }
       })
       marker.addTo(markersLayer)
+      boundsPoints.push([lat, lng])
     })
 
     dropboxes.forEach((dropbox) => {
       if (dropbox.lat == null || dropbox.lng == null) return
       const lat = Number(dropbox.lat)
       const lng = Number(dropbox.lng)
-      if (Number.isNaN(lat) || Number.isNaN(lng)) return
+      if (Number.isNaN(lat) || Number.isNaN(lng) || !isWithinRadius(lat, lng)) return
 
       const marker = L.marker([lat, lng], { icon: dropboxIcon })
       const branchLabel = escapeHtml(dropbox.branch_name || 'Main')
@@ -232,14 +240,32 @@ export default function BranchMap({ branches, dropboxes, userCoords }: Props) {
         }
       })
       marker.addTo(markersLayer)
+      boundsPoints.push([lat, lng])
     })
 
     if (userCoords) {
       const userMarker = L.marker([userCoords.lat, userCoords.lng], { icon: userIcon })
       userMarker.bindPopup('<b>Your Location</b>')
       userMarker.addTo(markersLayer)
+      boundsPoints.push([userCoords.lat, userCoords.lng])
+
+      if (radiusKm) {
+        L.circle([userCoords.lat, userCoords.lng], {
+          radius: radiusKm * 1000,
+          color: '#52525b',
+          weight: 1,
+          fillColor: '#27272a',
+          fillOpacity: 0.12,
+        }).addTo(markersLayer)
+      }
+
+      if (boundsPoints.length > 1) {
+        map.fitBounds(L.latLngBounds(boundsPoints), { padding: [36, 36], maxZoom: 13 })
+      } else {
+        map.setView([userCoords.lat, userCoords.lng], 11)
+      }
     }
-  }, [branches, dropboxes, userCoords])
+  }, [branches, dropboxes, userCoords, radiusKm])
 
   function handleClearRoute() {
     activeRequestRef.current?.abort()

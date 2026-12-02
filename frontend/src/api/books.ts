@@ -24,6 +24,7 @@ export interface BookCopy {
   book_isbn?: string
   branch_id: number
   branch_name: string
+  branch_city?: string
   barcode: string
   condition: 'NEW' | 'GOOD' | 'FAIR' | 'POOR' | 'DAMAGED'
   status: 'AVAILABLE' | 'ISSUED' | 'RESERVED' | 'MAINTENANCE' | 'DECOMMISSIONED'
@@ -49,6 +50,8 @@ export interface Book {
   publish_year?: number | null
   description?: string | null
   cover_url?: string | null
+  page_count?: number | null
+  subjects?: string[]
   is_active: boolean
   created_at: string
   updated_at: string

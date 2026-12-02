@@ -214,12 +214,70 @@ async function getBookById(id) {
   if (res.rowCount === 0) return null;
   const book = res.rows[0];
 
+  if (
+    book.isbn &&
+    (!book.description || book.description.trim().length < 25 || !book.publisher || !book.cover_url)
+  ) {
+    try {
+      const cleanIsbn = String(book.isbn).replace(/[^0-9Xx]/g, '');
+      if (cleanIsbn) {
+        const key = `ISBN:${cleanIsbn}`;
+        const olRes = await fetch(
+          `https://openlibrary.org/api/books?bibkeys=${encodeURIComponent(key)}&format=json&jscmd=data`,
+          { signal: AbortSignal.timeout(3000) }
+        );
+        if (olRes.ok) {
+          const olJson = await olRes.json();
+          const olData = olJson?.[key];
+          if (olData) {
+            const olPublisher = !book.publisher ? olData.publishers?.[0]?.name || null : null;
+            const olCover = !book.cover_url
+              ? olData.cover?.large || olData.cover?.medium || olData.cover?.small || null
+              : null;
+            const subjects = Array.isArray(olData.subjects)
+              ? olData.subjects.slice(0, 8).map((s) => s.name).filter(Boolean)
+              : [];
+            const rawDesc =
+              (typeof olData.notes === 'string' ? olData.notes : olData.notes?.value) ||
+              olData.excerpts?.[0]?.text ||
+              (subjects.length > 0 ? `Subjects: ${subjects.join(', ')}` : null);
+            const olDescription =
+              !book.description || book.description.trim().length < 25 ? rawDesc : null;
+
+            if (olDescription || olPublisher || olCover) {
+              const upd = await db.query(
+                `UPDATE book
+                 SET description = COALESCE($1, description),
+                     publisher   = COALESCE($2, publisher),
+                     cover_url   = COALESCE($3, cover_url),
+                     updated_at  = NOW()
+                 WHERE id = $4
+                 RETURNING description, publisher, cover_url, updated_at`,
+                [olDescription, olPublisher, olCover, book.id]
+              );
+              if (upd.rowCount > 0) {
+                book.description = upd.rows[0].description;
+                book.publisher = upd.rows[0].publisher;
+                book.cover_url = upd.rows[0].cover_url;
+                book.updated_at = upd.rows[0].updated_at;
+              }
+            }
+            if (subjects.length > 0) book.subjects = subjects;
+            if (typeof olData.number_of_pages === 'number') book.page_count = olData.number_of_pages;
+          }
+        }
+      }
+    } catch {
+    }
+  }
+
   const copiesSql = `
     SELECT
       bc.id,
       bc.book_id,
       bc.branch_id,
       lb.name AS branch_name,
+      a.city  AS branch_city,
       bc.barcode,
       bc.condition,
       bc.status,
@@ -236,6 +294,7 @@ async function getBookById(id) {
       ) AS is_available
     FROM book_copy bc
     JOIN library_branch lb ON lb.id = bc.branch_id
+    JOIN address a ON a.id = lb.address_id
     WHERE bc.book_id = $1 AND bc.is_active = TRUE
     ORDER BY lb.name ASC, bc.id ASC
   `;

@@ -10,7 +10,7 @@ import {
   Book,
   BookFilterOptions,
 } from '../api/books'
-import { fetchCategories, Category } from '../api/categories'
+import { fetchCategories, createCategory, Category } from '../api/categories'
 import { fetchBranches, LibraryBranch } from '../api/branches'
 import { borrowBook } from '../api/issues'
 import CatalogueCard from '../components/CatalogueCard'
@@ -84,7 +84,12 @@ export default function CataloguePage() {
   const [borrowLoading, setBorrowLoading] = useState(false)
 
   const [showAddBookModal, setShowAddBookModal] = useState(false)
+  const [showAddCategoryModal, setShowAddCategoryModal] = useState(false)
   const [addCopyBookId, setAddCopyBookId] = useState<number | null>(null)
+
+  const [newCatName, setNewCatName] = useState('')
+  const [newCatDescription, setNewCatDescription] = useState('')
+  const [addingCategory, setAddingCategory] = useState(false)
 
   const [newTitle, setNewTitle] = useState('')
   const [newIsbn, setNewIsbn] = useState('')
@@ -144,14 +149,26 @@ export default function CataloguePage() {
     }
   }, [searchTerm, selectedAuthor, selectedLanguage, selectedCategory, selectedBranchId, availableOnly, page])
 
+  const loadCategories = useCallback(async () => {
+    try {
+      const res: unknown = await fetchCategories()
+      const list = Array.isArray(res)
+        ? res
+        : Array.isArray((res as { categories?: Category[] })?.categories)
+          ? (res as { categories: Category[] }).categories
+          : []
+      setCategories(list)
+    } catch (err) {
+      console.error('Failed to load categories:', err)
+    }
+  }, [])
+
   useEffect(() => {
     fetchBookFilterOptions()
       .then(setFilterOptions)
       .catch((err) => console.error('Failed to load filter options:', err))
 
-    fetchCategories()
-      .then(setCategories)
-      .catch((err) => console.error('Failed to load categories:', err))
+    loadCategories()
 
     fetchBranches({ isActive: true, limit: 100 })
       .then((res) => {
@@ -162,7 +179,7 @@ export default function CataloguePage() {
         }
       })
       .catch((err) => console.error('Failed to load branches:', err))
-  }, [])
+  }, [loadCategories])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -268,6 +285,31 @@ export default function CataloguePage() {
     }
   }
 
+  async function handleCreateCategory(e: FormEvent) {
+    e.preventDefault()
+    if (!newCatName.trim()) return
+    setActionError(null)
+    setActionSuccess(null)
+    setAddingCategory(true)
+    try {
+      const created = await createCategory({
+        name: newCatName.trim(),
+        description: newCatDescription.trim() || undefined,
+      })
+      await loadCategories()
+      setNewCategoryId(String(created.id))
+      setActionSuccess(`Category "${created.name}" added.`)
+      setShowAddCategoryModal(false)
+      setNewCatName('')
+      setNewCatDescription('')
+    } catch (err: any) {
+      const apiErr = err.response?.data?.error
+      setActionError(typeof apiErr === 'string' ? apiErr : 'Failed to create category.')
+    } finally {
+      setAddingCategory(false)
+    }
+  }
+
   async function handleAddCopy(e: FormEvent) {
     e.preventDefault()
     if (!addCopyBookId || !newBranchId) return
@@ -319,14 +361,25 @@ export default function CataloguePage() {
           </div>
 
           {isLibrarian && (
-            <Button
-              type="button"
-              onClick={() => setShowAddBookModal(true)}
-              className="text-xs gap-1.5 self-start sm:self-auto"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Add Book</span>
-            </Button>
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowAddCategoryModal(true)}
+                className="text-xs gap-1.5"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Add Category</span>
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setShowAddBookModal(true)}
+                className="text-xs gap-1.5"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Add Book</span>
+              </Button>
+            </div>
           )}
         </div>
 
@@ -453,7 +506,7 @@ export default function CataloguePage() {
                 <option value="">All Categories</option>
                 {categories.map((c) => (
                   <option key={c.id} value={String(c.id)}>
-                    {c.name}
+                    {typeof c.book_count === 'number' ? `${c.name} (${c.book_count})` : c.name}
                   </option>
                 ))}
               </select>
@@ -838,6 +891,53 @@ export default function CataloguePage() {
             </Button>
             <Button type="submit" disabled={branches.length === 0 || !newBranchId}>
               Register Copy
+            </Button>
+          </DialogFooter>
+        </form>
+      </Dialog>
+
+      <Dialog open={showAddCategoryModal} onClose={() => setShowAddCategoryModal(false)}>
+        <DialogHeader>
+          <DialogTitle>Add Category</DialogTitle>
+          <DialogDescription>Create a new category for classifying books in the catalogue.</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleCreateCategory} className="space-y-3">
+          <div className="space-y-1">
+            <label htmlFor="modal-cat-name" className="text-xs font-medium text-neutral-300">
+              Category Name *
+            </label>
+            <Input
+              id="modal-cat-name"
+              type="text"
+              placeholder="e.g. Computer Science"
+              value={newCatName}
+              onChange={(e) => setNewCatName(e.target.value)}
+              required
+              autoFocus
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="modal-cat-description" className="text-xs font-medium text-neutral-300">
+              Description
+            </label>
+            <textarea
+              id="modal-cat-description"
+              rows={3}
+              placeholder="Optional description of books in this category..."
+              value={newCatDescription}
+              onChange={(e) => setNewCatDescription(e.target.value)}
+              className="flex w-full rounded-md border border-neutral-800 bg-[#09090b] px-3 py-1.5 text-xs text-neutral-100 focus:outline-none focus:ring-1 focus:ring-neutral-400"
+            />
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setShowAddCategoryModal(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={addingCategory || !newCatName.trim()}>
+              {addingCategory ? 'Adding...' : 'Add Category'}
             </Button>
           </DialogFooter>
         </form>

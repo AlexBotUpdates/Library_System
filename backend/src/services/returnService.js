@@ -48,6 +48,21 @@ async function initiateReturn({ issueId, customerId, role, dropboxId }) {
       throw err;
     }
 
+    const activeDeliveryRes = await client.query(
+      `SELECT id, status
+       FROM delivery
+       WHERE issue_id = $1 AND status NOT IN ('DELIVERED', 'CANCELLED')`,
+      [issueId]
+    );
+
+    if (activeDeliveryRes.rowCount > 0) {
+      const err = new Error(
+        `Smart dropbox return is blocked while a courier delivery is active (Status: ${activeDeliveryRes.rows[0].status}).`
+      );
+      err.status = 409;
+      throw err;
+    }
+
     const activeRtRes = await client.query(
       `SELECT id, status, code_expires_at
        FROM return_transaction

@@ -16,6 +16,7 @@ export interface Fine {
   payment_id?: number | null
   payment_method?: string | null
   payment_date?: string | null
+  payment_reference?: string | null
   days_overdue?: number
   deposit_amount?: string | number
 }

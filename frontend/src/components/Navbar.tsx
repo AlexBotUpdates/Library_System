@@ -51,7 +51,7 @@ export default function Navbar() {
 
   const isLibrarian = user.role === 'LIBRARIAN'
 
-  const patronLinks = [
+  const customerLinks = [
     { name: 'Dashboard', path: '/dashboard' },
     { name: 'Catalogue', path: '/catalogue' },
     { name: 'My Issues', path: '/issues' },
@@ -67,11 +67,11 @@ export default function Navbar() {
     { name: 'Branches', path: '/branches' },
   ]
 
-  const links = isLibrarian ? librarianLinks : patronLinks
+  const links = isLibrarian ? librarianLinks : customerLinks
   const homePath = isLibrarian ? '/librarian' : '/dashboard'
   const memberIdentifier = isLibrarian
     ? `Staff #${user.employeeCode || user.userId}`
-    : `Patron #${user.customerId || user.userId}`
+    : `Customer #${user.customerId || user.userId}`
 
   function handleDrawerClose() {
     if (closingFromEffectRef.current) {
@@ -119,7 +119,7 @@ export default function Navbar() {
             <BookOpen className="h-4 w-4 text-neutral-300" aria-hidden="true" />
             <span>LibSys</span>
             <Badge variant="outline" className="text-xs text-neutral-400">
-              {isLibrarian ? 'Staff' : 'Patron'}
+              {isLibrarian ? 'Staff' : 'Customer'}
             </Badge>
           </Link>
 

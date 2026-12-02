@@ -198,7 +198,7 @@ async function payFine({ fineId, customerId, role, amount, method = 'SIMULATED',
     const fine = fineRes.rows[0];
 
     if (role === 'CUSTOMER' && fine.customer_id !== customerId) {
-      const err = new Error('Forbidden: cannot settle fines belonging to another patron.');
+      const err = new Error('Forbidden: cannot settle fines belonging to another customer.');
       err.status = 403;
       throw err;
     }

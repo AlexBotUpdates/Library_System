@@ -7,7 +7,13 @@ import RegisterPage           from './pages/RegisterPage'
 import DashboardPage          from './pages/DashboardPage'
 import LibrarianDashboardPage from './pages/LibrarianDashboardPage'
 import CataloguePage          from './pages/CataloguePage'
+import BookDetailsPage        from './pages/BookDetailsPage'
 import BranchesPage           from './pages/BranchesPage'
+import MyIssuesPage           from './pages/MyIssuesPage'
+import ReturnsPage            from './pages/ReturnsPage'
+import DeliveriesPage         from './pages/DeliveriesPage'
+import FinesPage              from './pages/FinesPage'
+import ProfilePage            from './pages/ProfilePage'
 import OrderSuccessPage       from './pages/OrderSuccessPage'
 import OrderFailedPage        from './pages/OrderFailedPage'
 import OrderSuspiciousPage    from './pages/OrderSuspiciousPage'
@@ -31,11 +37,17 @@ export default function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/catalogue" element={<CataloguePage />} />
+            <Route path="/books/:id" element={<BookDetailsPage />} />
             <Route path="/branches"  element={<BranchesPage />} />
           </Route>
 
           <Route element={<ProtectedRoute role="CUSTOMER" />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/dashboard"  element={<DashboardPage />} />
+            <Route path="/issues"     element={<MyIssuesPage />} />
+            <Route path="/returns"    element={<ReturnsPage />} />
+            <Route path="/deliveries" element={<DeliveriesPage />} />
+            <Route path="/fines"      element={<FinesPage />} />
+            <Route path="/profile"    element={<ProfilePage />} />
           </Route>
 
           <Route element={<ProtectedRoute role="LIBRARIAN" />}>

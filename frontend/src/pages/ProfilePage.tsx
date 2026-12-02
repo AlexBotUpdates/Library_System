@@ -180,7 +180,7 @@ export default function ProfilePage() {
         <div className="flex flex-col gap-2 border-b border-neutral-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-neutral-100">
-              Patron Profile
+              Customer Profile
             </h1>
             <p className="mt-0.5 text-xs text-neutral-400">
               Review your account membership details and update your contact or delivery address.
@@ -234,7 +234,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <div className="text-xs text-neutral-400">Patron ID</div>
+                  <div className="text-xs text-neutral-400">Customer ID</div>
                   <div className="text-sm font-medium text-neutral-100 tabular-nums">
                     #{user.customerId ?? user.userId}
                   </div>

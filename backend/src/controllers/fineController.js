@@ -243,12 +243,13 @@ async function simulateConfirm(req, res, next) {
     }
 
     const payRef = (reference && reference.trim()) ? reference.trim() : `SIM-${Date.now()}`;
+    const dbMethod = method === 'SIMULATED_UPI' ? 'UPI' : method === 'SIMULATED_CARD' ? 'CARD' : 'SIMULATED';
 
     const txRes = await client.query(
       `INSERT INTO payment (fine_id, customer_id, amount, currency, method, reference, status, paid_at)
        VALUES ($1, $2, $3, 'INR', $4, $5, 'COMPLETED', NOW())
        RETURNING *`,
-      [row.id, row.customer_id, row.amount, method, payRef]
+      [row.id, row.customer_id, row.amount, dbMethod, payRef]
     );
 
     await client.query(

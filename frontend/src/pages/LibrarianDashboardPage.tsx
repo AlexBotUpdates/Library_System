@@ -389,7 +389,7 @@ export default function LibrarianDashboardPage() {
                   <TableRow>
                     <TableHead>Return #</TableHead>
                     <TableHead>Book & Barcode</TableHead>
-                    <TableHead>Patron</TableHead>
+                    <TableHead>Customer</TableHead>
                     <TableHead>Dropbox Terminal</TableHead>
                     <TableHead>Deposited At</TableHead>
                     <TableHead>Status</TableHead>
@@ -533,7 +533,7 @@ export default function LibrarianDashboardPage() {
                     <TableHead>Issue #</TableHead>
                     <TableHead>Book Title</TableHead>
                     <TableHead>Barcode</TableHead>
-                    <TableHead>Patron</TableHead>
+                    <TableHead>Customer</TableHead>
                     <TableHead>Issued</TableHead>
                     <TableHead>Due Date</TableHead>
                     <TableHead>Status</TableHead>
@@ -576,7 +576,7 @@ export default function LibrarianDashboardPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Fine #</TableHead>
-                  <TableHead>Patron</TableHead>
+                  <TableHead>Customer</TableHead>
                   <TableHead>Reason</TableHead>
                   <TableHead>Assessed</TableHead>
                   <TableHead>Amount</TableHead>
@@ -684,7 +684,7 @@ export default function LibrarianDashboardPage() {
                           <TableHead>Issue #</TableHead>
                           <TableHead>Book Title</TableHead>
                           <TableHead>Barcode</TableHead>
-                          <TableHead>Patron</TableHead>
+                          <TableHead>Customer</TableHead>
                           <TableHead>Due Date</TableHead>
                           <TableHead>Days Overdue</TableHead>
                           <TableHead className="text-right">Est. Fine</TableHead>
@@ -768,7 +768,7 @@ export default function LibrarianDashboardPage() {
                 </div>
 
                 <Button type="submit" size="sm" disabled={catLoading} className="text-xs">
-                  {catLoading ? 'Saving...' : 'Create Category'}
+                  {catLoading ? 'Saving...' : 'Add Category'}
                 </Button>
               </form>
             </div>
@@ -788,6 +788,7 @@ export default function LibrarianDashboardPage() {
                     <TableRow>
                       <TableHead className="text-xs font-mono">Name</TableHead>
                       <TableHead className="text-xs font-mono">Description</TableHead>
+                      <TableHead className="text-xs font-mono text-right">Books</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -796,6 +797,9 @@ export default function LibrarianDashboardPage() {
                         <TableCell className="text-xs font-mono font-medium text-neutral-100">{cat.name}</TableCell>
                         <TableCell className="text-xs font-mono text-neutral-400">
                           {cat.description || '—'}
+                        </TableCell>
+                        <TableCell className="text-xs font-mono tabular-nums text-right text-neutral-300">
+                          {cat.book_count ?? 0}
                         </TableCell>
                       </TableRow>
                     ))}
